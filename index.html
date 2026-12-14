@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ICARE-PET Nebulizer · Mask Size Finder</title>
+<meta name="description" content="See the ICARE-PET pet nebulizer and check which mask size fits your pet's snout." />
+<style>
+  :root{
+    --bg:#f5f8fb; --card:#fff; --ink:#1d2a3a; --muted:#64748b; --brand:#1f8fd6; --brand-2:#38c4b4;
+    --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --ring:rgba(31,143,214,.25); --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;padding:20px 24px}
+  header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .logo{font-weight:800;font-size:1.3rem;letter-spacing:.3px}
+  .logo span{opacity:.85;font-weight:500}
+  nav a{color:#fff;text-decoration:none;margin-left:18px;font-weight:600;opacity:.9}
+  nav a:hover{opacity:1;text-decoration:underline}
+  .wrap{max-width:1100px;margin:0 auto}
+  main{padding:28px 20px 60px}
+  section{margin-bottom:36px}
+  h1{font-size:clamp(1.7rem,3.5vw,2.5rem);margin:0 0 8px}
+  h2{font-size:1.5rem;margin:0 0 14px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:0 6px 24px rgba(15,40,70,.07);padding:24px}
+  .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+  .hero p{color:var(--muted);font-size:1.05rem}
+  .hero-img{margin:0;text-align:center;background:radial-gradient(circle at 50% 55%,#e6f7f4 0,#fff 70%);border-radius:var(--radius);padding:12px}
+  .hero-img img{width:100%;max-width:440px;height:auto;display:block;margin:0 auto}
+  .hero-img figcaption,.usage figcaption{font-size:.85rem;color:var(--muted);margin-top:6px}
+  .mask-photo{height:170px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px}
+  .mask-photo img{max-height:100%;max-width:100%;object-fit:contain;mix-blend-mode:multiply}
+  .usage{margin:0}
+  .gal-main{margin:0;position:relative}
+  .gal-main img,.gal-main video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);display:block;background:#111}
+  .gal-tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
+  .thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+  .thumbs button{padding:0;border:3px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:none;position:relative}
+  .thumbs .play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.28);color:#fff;font-size:1.1rem}
+  .measure-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .measure-box{border:1.5px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#fff;text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+  .measure-box svg{display:block;width:100%;height:auto}
+  .measure-box .cap{font-size:.82rem;color:var(--muted);padding:6px 8px;border-top:1px solid #f1f5f9;font-weight:600}
+  .thumbs button[aria-pressed=true]{border-color:var(--brand)}
+  .thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .badge{background:#e8f4fd;color:var(--brand);padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600}
+  .btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .mask-card{text-align:center;border:2px solid transparent;transition:.2s}
+  .mask-card.recommended{border-color:var(--ok);box-shadow:0 0 0 6px rgba(22,163,74,.12)}
+  .mask-card h3{margin:8px 0 4px}
+  .mask-card .for{color:var(--muted);font-size:.9rem;min-height:2.6em}
+  .spec{display:flex;justify-content:space-between;border-top:1px dashed #e2e8f0;padding:6px 0;font-size:.9rem}
+  .spec{gap:10px;text-align:left}
+  .spec b{font-weight:600;white-space:nowrap}
+  .finder{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  .hint{font-weight:400;color:var(--muted);font-size:.85rem}
+  input[type=number],input[type=text],input[type=email],select{width:100%;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:1rem;background:#fff}
+  input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--ring)}
+  .seg{display:flex;gap:6px;background:#eef2f7;border-radius:12px;padding:4px}
+  .seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--muted)}
+  .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .result{border-radius:14px;padding:18px;margin-top:4px}
+  .result.ok{background:#ecfdf3;border:1.5px solid #86efac}
+  .result.warn{background:#fff7ed;border:1.5px solid #fdba74}
+  .result.bad{background:#fef2f2;border:1.5px solid #fca5a5}
+  .result.idle{background:#f1f5f9;border:1.5px dashed #cbd5e1;color:var(--muted)}
+  .result h3{margin:0 0 6px}
+  .meter{height:12px;background:#e2e8f0;border-radius:999px;position:relative;margin:38px 12px 8px}
+  .meter .zone{position:absolute;top:0;height:100%;border-radius:999px;opacity:.85}
+  .meter .pin{position:absolute;top:-8px;width:4px;height:28px;background:var(--ink);border-radius:2px;transform:translateX(-50%);transition:left .3s}
+  .meter .pin::after{content:attr(data-label);position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.75rem;font-weight:700;white-space:nowrap}
+  .meter .pin.edge-r::after{left:auto;right:0;transform:none}
+  .meter .pin.edge-l::after{left:0;transform:none}
+  .legend{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+  .how ol{padding-left:20px;margin:0}
+  .how li{margin-bottom:8px}
+  .note{font-size:.85rem;color:var(--muted);background:#f8fafc;border-left:4px solid var(--brand);padding:10px 14px;border-radius:8px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:10px;border-bottom:1px solid #e2e8f0}
+  th{background:#f1f5f9}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px}
+  .cart-btn{background:rgba(255,255,255,.2);color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:.92rem;display:inline-flex;align-items:center;gap:6px}
+  .cart-btn:hover{background:rgba(255,255,255,.3)}
+  .price-tag{font-size:1.15rem;font-weight:800;color:var(--ink);margin:8px 0 4px}
+  .btn.sm{padding:8px 14px;font-size:.9rem;border-radius:10px}
+  .drawer-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;display:none;justify-content:flex-end}
+  .drawer-bg.open{display:flex}
+  .drawer{width:min(460px,100%);background:#fff;height:100%;overflow-y:auto;padding:22px;box-shadow:-8px 0 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:14px}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:12px}
+  .drawer-head h3{margin:0;font-size:1.25rem}
+  .xbtn{background:#f1f5f9;border:0;border-radius:999px;width:34px;height:34px;font-size:1.1rem;cursor:pointer}
+  .cart-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+  .cart-item .meta{font-size:.82rem;color:var(--muted)}
+  .qty{display:inline-flex;align-items:center;gap:6px}
+  .qty button{width:28px;height:28px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;font-weight:700;cursor:pointer}
+  .ship-pill{background:#ecfdf3;color:#15803d;border:1px solid #bbf7d0;border-radius:10px;padding:9px 12px;font-size:.85rem;font-weight:600}
+  .sum-row{display:flex;justify-content:space-between;font-size:.95rem;padding:3px 0}
+  .sum-row.total{font-size:1.15rem;font-weight:800;border-top:1.5px solid #e2e8f0;padding-top:8px;margin-top:4px}
+  .pp-btn{width:100%;background:#0070ba;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:1rem;cursor:pointer;margin-top:8px}
+  .pp-btn:hover{filter:brightness(1.08)}
+  .pp-btn:disabled{opacity:.5;cursor:not-allowed}
+  @media (max-width:820px){.hero,.finder,.grid3{grid-template-columns:1fr}nav{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">ICARE-PET <span>| Pet Nebulizer</span></div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <nav>
+        <a href="#product">Product</a>
+        <a href="#in-use">In Use</a>
+        <a href="#masks">Mask Sizes</a>
+        <a href="#finder">Size Finder</a>
+        <a href="#measure">How to Measure</a>
+      </nav>
+      <button type="button" id="openCartBtn" class="cart-btn" aria-label="Open shopping cart">🛒 Cart (<span id="cartCount">0</span>)</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- PRODUCT -->
+  <section id="product" class="card hero">
+    <div>
+      <h1>ICARE-PET Pet Nebulizer</h1>
+      <p>A quiet, portable nebulizer for cats and dogs. It turns prescribed liquid medicine into a fine mist that your pet breathes in through a soft silicone mask.</p>
+      <div class="badges">
+        <span class="badge">🔇 Quiet</span>
+        <span class="badge">🔋 Rechargeable &amp; portable</span>
+        <span class="badge">🇺🇸 Free US shipping · 5–7 days</span>
+        <span class="badge">🧼 Soft, see-through silicone masks</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <a class="btn" href="#finder">Find my pet's mask size →</a>
+        <button type="button" class="btn ghost" id="addMainUnitBtn">🛒 Add Nebulizer · $65</button>
+      </div>
+      <div class="hint" style="margin-top:8px">SKU: <b>ICP-PNB5</b> · $65.00 USD · Free shipping within the United States (5–7 business days)</div>
+    </div>
+    <figure class="hero-img">
+      <img src="img/hero-device.png" alt="ICARE-PET handheld mesh nebulizer with the small ICP-MK01 mask attached" />
+      <figcaption>ICARE-PET nebulizer with the small ICP-MK01 mask</figcaption>
+    </figure>
+  </section>
+
+  <!-- IN USE -->
+  <section id="in-use" class="card hero">
+    <div class="usage">
+      <div class="seg" role="tablist" aria-label="Choose pet" style="margin-bottom:10px">
+        <button type="button" data-gal="dog" aria-pressed="true">🐶 Dog · Medium ICP-MK02</button>
+        <button type="button" data-gal="cat" aria-pressed="false">🐱 Cat · Small ICP-MK01</button>
+      </div>
+      <figure class="gal-main">
+        <img id="galImg" src="img/usage-dog.jpg" alt="" style="display:none" />
+        <video id="galVid" src="img/dog-usage.mp4?v=3" poster="img/usage-dog-start.jpg" controls autoplay loop muted playsinline></video>
+        <span id="galTag" class="gal-tag">🎬 Demo video</span>
+        <figcaption id="galCap"></figcaption>
+      </figure>
+      <div class="thumbs" id="galThumbs"></div>
+    </div>
+    <div>
+      <h2>How it's used</h2>
+      <ol style="padding-left:20px;margin:0">
+        <li>Add the medicine your vet prescribed to the cup on top.</li>
+        <li>Attach the right-size mask: <b>ICP-MK01</b>, <b>MK02</b> or <b>MK03</b>.</li>
+        <li>Hold the clear mask gently over your pet's nose and mouth. The soft rim seals in the mist.</li>
+        <li>Press the button and let your pet breathe normally until the cup is empty, usually a few minutes.</li>
+      </ol>
+      <a class="btn" href="#finder" style="margin-top:16px">Which mask fits my pet? →</a>
+    </div>
+  </section>
+
+  <!-- MASK SIZES -->
+  <section id="masks">
+    <h2>Mask sizes</h2>
+    <div class="grid3" id="maskCards"></div>
+    <p class="note" style="margin-top:14px">All dimensions above are official ICARE-PET specs. <b>Fit rule:</b> as long as your pet's nose and mouth can enter the mask opening (circumference ≤ opening circumference), the mask is suitable — a long snout does not need to fit all the way inside.</p>
+  </section>
+
+  <!-- FINDER -->
+  <section id="finder" class="card">
+    <h2>Will it fit my pet's snout?</h2>
+    <div class="finder">
+      <form id="fitForm" onsubmit="return false" novalidate>
+        <label>Pet type</label>
+        <div class="seg" role="group" aria-label="Pet type">
+          <button type="button" data-species="cat" aria-pressed="true">🐱 Cat</button>
+          <button type="button" data-species="dog" aria-pressed="false">🐶 Dog</button>
+        </div>
+
+        <label for="preset">Quick pick: breed or face shape <span class="hint">(fills in typical sizes)</span></label>
+        <select id="preset"></select>
+
+        <div class="row">
+          <div>
+            <label for="circ">Front muzzle circumference (nose tip &amp; mouth) <span class="hint">(cm)</span></label>
+            <input id="circ" type="number" min="1" max="80" step="0.5" placeholder="e.g. 14" inputmode="decimal" />
+          </div>
+          <div>
+            <label for="len">Snout length <span class="hint">(cm, optional)</span></label>
+            <input id="len" type="number" min="0" max="30" step="0.5" placeholder="e.g. 3" inputmode="decimal" />
+          </div>
+        </div>
+
+        <label for="unit">Units</label>
+        <div class="seg" role="group" aria-label="Units">
+          <button type="button" data-unit="cm" aria-pressed="true">Centimeters</button>
+          <button type="button" data-unit="in" aria-pressed="false">Inches</button>
+        </div>
+      </form>
+
+      <div>
+        <div id="result" class="result idle" aria-live="polite">
+          <h3>Enter your pet's measurements</h3>
+          <div>Pick a breed or type the front muzzle circumference (around the nose tip and mouth) to see which mask fits.</div>
+        </div>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO MEASURE -->
+  <section id="measure" class="card how">
+    <h2>How to measure your pet's snout</h2>
+    <div class="finder">
+      <ol>
+        <li><b>Front muzzle circumference (most important):</b> wrap a soft tape measure around the <b>very front tip</b> of the muzzle — right over the nose tip and the mouth below it (not the middle or base of a long snout). Keep it snug, not tight.</li>
+        <li><b>Length (optional):</b> measure from the nose tip to the dip between the eyes. Even if your pet has a long snout, it does <b>not</b> need to fit all the way to the bottom — as long as the front nose and mouth enter the opening, it works.</li>
+        <li>No tape measure? Wrap a piece of string around the front of the nose and mouth, mark it, then measure the string with a ruler.</li>
+        <li>If your pet is near the top of a size, choose the <b>larger</b> mask so the soft silicone seals comfortably.</li>
+      </ol>
+      <div>
+        <div class="measure-pair">
+          <div class="measure-box">
+            <svg viewBox="0 0 220 220" role="img" aria-label="Dog snout diagram showing front circumference around nose tip and mouth">
+              <image href="img/measure-dog.jpg?v=2" width="220" height="220" />
+              <ellipse cx="197" cy="121" rx="8" ry="21" transform="rotate(-14 197 121)" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 3" />
+              <line x1="176" y1="165" x2="192" y2="144" stroke="#dc2626" stroke-width="2" />
+              <rect x="88" y="166" width="120" height="34" rx="6" fill="rgba(255,255,255,.92)" stroke="#fca5a5" />
+              <text x="148" y="180" text-anchor="middle" font-size="10.5" fill="#dc2626" font-weight="700">Front circ. (here)</text>
+              <text x="148" y="194" text-anchor="middle" font-size="9.5" fill="#475569">nose tip &amp; mouth</text>
+            </svg>
+            <div class="cap">🐶 Dog · M (≤ 30 cm) / L (≤ 33 cm)</div>
+          </div>
+          <div class="measure-box">
+            <svg viewBox="0 0 220 220" role="img" aria-label="Cat snout diagram showing front circumference around nose tip and mouth">
+              <image href="img/measure-cat.jpg?v=2" width="220" height="220" />
+              <ellipse cx="187" cy="147" rx="8" ry="20" transform="rotate(-14 187 147)" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 3" />
+              <line x1="164" y1="176" x2="179" y2="165" stroke="#dc2626" stroke-width="2" />
+              <rect x="66" y="170" width="120" height="34" rx="6" fill="rgba(255,255,255,.92)" stroke="#fca5a5" />
+              <text x="126" y="184" text-anchor="middle" font-size="10.5" fill="#dc2626" font-weight="700">Front circ. (here)</text>
+              <text x="126" y="198" text-anchor="middle" font-size="9.5" fill="#475569">nose tip &amp; mouth</text>
+            </svg>
+            <div class="cap">🐱 Cat · Small (≤ 14 cm)</div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:8px;text-align:center">Measure around the red loop (front nose &amp; mouth) to match the mask opening: S ≤ 14 cm · M ≤ 30 cm · L ≤ 33 cm</div>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">Typical sizes by breed</h3>
+    <div style="overflow-x:auto"><table id="breedTable"><thead><tr><th>Pet / face type</th><th>Front muzzle circ.</th><th>Length</th><th>Suggested mask</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" style="margin-top:14px">Breed numbers are approximate <b>front-muzzle</b> averages (around the nose tip &amp; mouth, not the middle of the snout). Always measure your own pet. Use the nebulizer only with medicine your vet has prescribed, and ask your vet before starting treatment.</p>
+  </section>
+</main>
+
+<footer>© ICARE-PET · This size guide is for information only. It is not veterinary advice. · US Market Only · Free US Shipping (5–7 days)</footer>
+
+<!-- CART & CHECKOUT DRAWER -->
+<div id="cartDrawerBg" class="drawer-bg" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h3 id="cartTitle">🛒 Your Cart</h3>
+      <button type="button" id="closeCartBtn" class="xbtn" aria-label="Close cart">✕</button>
+    </div>
+    <div class="ship-pill">🇺🇸 US Market Only · Free Shipping · Estimated delivery: 5–7 business days</div>
+    <div id="cartItems"></div>
+    <div id="cartSummary" style="display:none">
+      <div class="sum-row"><span>Subtotal</span><b id="subTotal">$0.00</b></div>
+      <div class="sum-row"><span>US Shipping (5–7 days)</span><b style="color:var(--ok)">FREE</b></div>
+      <div class="sum-row total"><span>Total (USD)</span><span id="grandTotal">$0.00</span></div>
+    </div>
+    <form id="checkoutForm" style="display:none">
+      <h4 style="margin:6px 0 4px">US Shipping &amp; Contact</h4>
+      <label for="shipName" style="margin-top:8px">Full Name *</label>
+      <input id="shipName" type="text" required placeholder="e.g. Jane Doe" />
+      <label for="shipEmail">Email *</label>
+      <input id="shipEmail" type="email" required placeholder="e.g. jane@example.com" />
+      <label for="shipAddr">Street Address *</label>
+      <input id="shipAddr" type="text" required placeholder="e.g. 123 Main St, Apt 4B" />
+      <div class="row">
+        <div>
+          <label for="shipCity">City *</label>
+          <input id="shipCity" type="text" required placeholder="e.g. Austin" />
+        </div>
+        <div>
+          <label for="shipState">State (US) *</label>
+          <select id="shipState" required>
+            <option value="">Select state…</option>
+            <option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option><option>DC</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="shipZip">ZIP Code *</label>
+          <input id="shipZip" type="text" required pattern="[0-9]{5}(-[0-9]{4})?" placeholder="e.g. 78701" />
+        </div>
+        <div>
+          <label for="shipCountry">Country</label>
+          <input id="shipCountry" type="text" value="United States" readonly style="background:#f1f5f9;color:var(--muted)" />
+        </div>
+      </div>
+      <button type="submit" class="pp-btn" id="paypalSubmitBtn">Pay with PayPal</button>
+      <div class="hint" style="margin-top:6px;text-align:center">Redirects to PayPal secure checkout (recipient: jacobintu75@gmail.com)</div>
+    </form>
+    <div id="orderStatus" class="note" style="display:none;border-left-color:var(--ok)"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   MASK SPECS — official ICARE-PET mask dimensions (cm).
+   diameter: opening diameter       openingCirc: opening circumference
+   innerCirc: inner/base circumference  depth: opening to bottom depth
+   Fit rule: as long as the pet's mouth & nose tip can enter the mask
+   opening (circ <= openingCirc), the mask is suitable. Long snouts do
+   not need to fit all the way inside.
+   ============================================================ */
+const MASK_SPECS = [
+  { id:"S", model:"ICP-MK01", price:28, name:"Small",  emoji:"🐱", photoScale:62,  diameter:4.5, openingCirc:14, innerCirc:23, depth:7,    forText:"Cats, kittens & toy-breed puppies" },
+  { id:"M", model:"ICP-MK02", price:32, name:"Medium", emoji:"🐶", photoScale:88,  diameter:9,   openingCirc:30, innerCirc:23, depth:11,   forText:"Large & flat-faced cats, small-to-medium dogs" },
+  { id:"L", model:"ICP-MK03", price:38, name:"Large",  emoji:"🐕", photoScale:100, diameter:11,  openingCirc:33, innerCirc:26, depth:12.5, forText:"Medium-to-large dogs" },
+];
+const PRODUCTS = {
+  "ICP-PNB5": { sku:"ICP-PNB5", name:"ICARE-PET Nebulizer Unit", price:65 },
+  "ICP-MK01": { sku:"ICP-MK01", name:"Small Mask (S)", price:28 },
+  "ICP-MK02": { sku:"ICP-MK02", name:"Medium Mask (M)", price:32 },
+  "ICP-MK03": { sku:"ICP-MK03", name:"Large Mask (L)", price:38 },
+};
+const PAYPAL_EMAIL = "jacobintu75@gmail.com";
+const SNOUT_MIN = 8; // smallest snout circumference we consider (cm)
+const MASKS = MASK_SPECS.map((m, i, arr) => ({
+  ...m,
+  minCirc: i === 0 ? SNOUT_MIN : arr[i-1].openingCirc,
+  maxCirc: m.openingCirc,
+}));
+
+const PRESETS = {
+  cat: [
+    ["Kitten (under 6 months)", 9, 2],
+    ["Adult cat, average face", 12, 3],
+    ["Persian / Exotic (flat face)", 14.5, 1.5],
+    ["Maine Coon / large cat", 15.5, 4],
+  ],
+  dog: [
+    ["Chihuahua / Yorkie", 10, 3],
+    ["Dachshund (narrow tapered snout)", 13.5, 7],
+    ["Cavalier King Charles", 15.5, 5],
+    ["Shih Tzu", 16, 2.5],
+    ["Beagle", 19, 8],
+    ["Pug / French Bulldog (flat face)", 20, 2],
+    ["Border Collie / Australian Shepherd", 20, 9],
+    ["Cocker Spaniel", 20, 9],
+    ["Labrador / Golden Retriever", 25, 11],
+    ["German Shepherd", 26, 13],
+    ["Rottweiler / Mastiff (broad muzzle)", 31.5, 9],
+    ["Great Dane / St. Bernard (giant breed)", 35, 12],
+  ],
+};
+
+const SCALE_MIN = 6, SCALE_MAX = 40;
+const state = { species:"cat", unit:"cm" };
+const $ = s => document.querySelector(s);
+const toCm = v => state.unit === "in" ? v * 2.54 : v;
+const fromCm = v => state.unit === "in" ? +(v / 2.54).toFixed(1) : v;
+const fmt = cm => state.unit === "in" ? `${(cm/2.54).toFixed(1)}″` : `${cm} cm`;
+
+function renderMasks(recId){
+  $("#maskCards").innerHTML = MASKS.map(m => `
+    <div class="card mask-card ${m.id===recId?'recommended':''}">
+      <div class="mask-photo"><img src="img/mask-${m.id}.jpg" alt="${m.name} mask ${m.model}" style="height:${m.photoScale}%" /></div>
+      <h3>${m.name} (${m.id}) ${m.id===recId?'✅':''}</h3>
+      <div style="color:var(--brand);font-weight:700;font-size:.9rem">${m.model}</div>
+      <div class="for">${m.forText}</div>
+      <div class="spec"><span>Opening diameter</span><b>${fmt(m.diameter)}</b></div>
+      <div class="spec"><span>Opening circumference</span><b>${fmt(m.openingCirc)}</b></div>
+      <div class="spec"><span>Inner / base circ.</span><b>${fmt(m.innerCirc)}</b></div>
+      <div class="spec"><span>Depth (opening → base)</span><b>${fmt(m.depth)}</b></div>
+      <div class="price-tag">$${m.price}.00 USD</div>
+      <button type="button" class="btn sm" data-add="${m.model}">🛒 Add Mask · $${m.price}</button>
+    </div>`).join("");
+}
+
+function evaluate(circ, len){
+  // Suitable as long as mouth & nose tip can enter the mask opening (circ <= openingCirc).
+  // Long snouts do not need to fit all the way to the bottom.
+  const match = MASKS.find(m => circ >= m.minCirc && circ <= m.maxCirc);
+  if (match){
+    return { level:"ok", mask:match, partial: len != null && len > match.depth };
+  }
+  if (circ < MASKS[0].minCirc) return { level:"warn", mask:MASKS[0], reason:"tiny" };
+  return { level:"bad", reason:"big" };
+}
+
+function renderResult(){
+  const cRaw = parseFloat($("#circ").value), lRaw = parseFloat($("#len").value);
+  const r = $("#result");
+  if (!(cRaw > 0)){
+    r.className = "result idle";
+    r.innerHTML = `<h3>Enter your pet's measurements</h3><div>Pick a breed or type the front muzzle circumference (around the nose tip and mouth) to see which mask fits.</div>`;
+    renderMasks(null); renderMeter(null); return;
+  }
+  const circ = +toCm(cRaw).toFixed(1);
+  const len = lRaw >= 0 ? +toCm(lRaw).toFixed(1) : null;
+  const e = evaluate(circ, len);
+  r.className = "result " + e.level;
+  let html = "";
+  if (e.level === "ok"){
+    html = `<h3>✅ Suitable: ${e.mask.name} mask · ${e.mask.model}</h3>
+      <div>Your pet's front muzzle (${fmt(circ)} around nose tip &amp; mouth) fits into the ${fmt(e.mask.openingCirc)} opening (${fmt(e.mask.diameter)} diameter) of the ${e.mask.model} mask. The ICARE-PET nebulizer is suitable for your pet.</div>`;
+    if (e.partial) html += `<div style="margin-top:8px"><b>Long-snout note:</b> at ${fmt(len)}, the full snout is longer than the ${fmt(e.mask.depth)} cup depth, and that's completely fine — only the nose and mouth need to sit inside the opening.</div>`;
+    if (circ < e.mask.maxCirc * 0.6) html += `<div style="margin-top:8px"><b>Tip:</b> the snout is on the small side for this mask. Press the soft rim gently against the face so mist doesn't escape.</div>`;
+    html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+      <button type="button" class="btn sm" data-add="${e.mask.model}">🛒 Add ${e.mask.model} ($${e.mask.price})</button>
+      <button type="button" class="btn sm ghost" data-add-bundle="${e.mask.model}">🛒 Add Nebulizer + ${e.mask.model} ($${65 + e.mask.price})</button>
+    </div>`;
+  } else if (e.level === "warn" && e.reason === "tiny"){
+    html = `<h3>⚠️ Very small snout: use the Small (S) mask with care</h3><div>At ${fmt(circ)}, the snout is smaller than the Small mask's typical range (from ${fmt(MASKS[0].minCirc)}). Hold the mask gently so mist doesn't leak out. Ask your vet whether a spacer chamber would work better for a pet this small.</div>`;
+  } else {
+    html = `<h3>❌ Not suitable</h3><div>At ${fmt(circ)}, the nose &amp; mouth area is larger than the largest ICARE-PET mask opening (${fmt(MASKS[MASKS.length-1].openingCirc)} circumference / ${fmt(MASKS[MASKS.length-1].diameter)} diameter). Ask your vet about large-breed options.</div>`;
+  }
+  r.innerHTML = html;
+  renderMasks(e.mask && e.level !== "bad" ? e.mask.id : null);
+  renderMeter(circ);
+}
+
+function renderMeter(circ){
+  const pct = v => ((v - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100;
+  const colors = ["#86efac","#5eead4","#93c5fd"];
+  let html = MASKS.map((m,i) => `<div class="zone" title="${m.name}" style="left:${pct(m.minCirc)}%;width:${pct(m.maxCirc)-pct(m.minCirc)}%;background:${colors[i]};${i%2?'top:0;height:50%':'top:50%;height:50%'}"></div>`).join("");
+  if (circ != null){
+    const p = Math.max(0, Math.min(100, pct(circ)));
+    html += `<div class="pin ${p>80?'edge-r':p<20?'edge-l':''}" style="left:${p}%" data-label="Your pet · ${fmt(circ)}"></div>`;
+  }
+  $("#meter").innerHTML = html;
+  $("#legend").innerHTML = `<span>${fmt(SCALE_MIN)}</span>` + MASKS.map((m,i)=>`<span style="color:${['#16a34a','#0d9488','#2563eb'][i]};font-weight:700">${m.id}: ${fmt(m.minCirc)}–${fmt(m.maxCirc)}</span>`).join("") + `<span>${fmt(SCALE_MAX)}</span>`;
+}
+
+function renderPresets(){
+  const opts = PRESETS[state.species].map(([n,c,l],i)=>`<option value="${i}">${n}: about ${fmt(c)}</option>`).join("");
+  $("#preset").innerHTML = `<option value="">Choose…</option>` + opts;
+}
+
+function renderBreedTable(){
+  const order = { S:0, M:1, L:2 };
+  const dual = cm => `${cm} cm / ${(cm/2.54).toFixed(1)}″`;
+  const rows = [...PRESETS.cat.map(p=>["🐱",...p]), ...PRESETS.dog.map(p=>["🐶",...p])]
+    .map(([e,n,c,l]) => ({ e, n, c, l, ev: evaluate(c,l) }))
+    .sort((a,b) => {
+      const ra = a.ev.level==="bad" ? 3 : order[a.ev.mask.id];
+      const rb = b.ev.level==="bad" ? 3 : order[b.ev.mask.id];
+      const sp = a.e === b.e ? 0 : (a.e === "🐱" ? -1 : 1);
+      return ra - rb || sp || a.c - b.c;
+    })
+    .map(({e,n,c,l,ev})=>{
+      const s = ev.level==="bad" ? "❌ Not suitable" : (ev.level==="warn"?"⚠️ ":"✅ ") + ev.mask.name + " (" + ev.mask.id + ")";
+      return `<tr><td>${e} ${n}</td><td>${dual(c)}</td><td>${dual(l)}</td><td>${s}</td></tr>`;
+    }).join("");
+  $("#breedTable tbody").innerHTML = rows;
+}
+
+// --- events ---
+document.querySelectorAll("[data-species]").forEach(b => b.addEventListener("click", () => {
+  state.species = b.dataset.species;
+  document.querySelectorAll("[data-species]").forEach(x => x.setAttribute("aria-pressed", x===b));
+  renderPresets();
+}));
+document.querySelectorAll("[data-unit]").forEach(b => b.addEventListener("click", () => {
+  if (state.unit === b.dataset.unit) return;
+  const c = parseFloat($("#circ").value), l = parseFloat($("#len").value);
+  const cCm = c>0 ? toCm(c) : null, lCm = l>=0 ? toCm(l) : null;
+  state.unit = b.dataset.unit;
+  document.querySelectorAll("[data-unit]").forEach(x => x.setAttribute("aria-pressed", x===b));
+  $("label[for=circ] .hint").textContent = `(${state.unit})`;
+  $("label[for=len] .hint").textContent = `(${state.unit})`;
+  if (cCm!=null) $("#circ").value = fromCm(+cCm.toFixed(1));
+  if (lCm!=null) $("#len").value = fromCm(+lCm.toFixed(1));
+  $("#circ").placeholder = state.unit==="in" ? "e.g. 5.5" : "e.g. 14";
+  $("#len").placeholder = state.unit==="in" ? "e.g. 1.2" : "e.g. 3";
+  renderPresets(); renderResult();
+}));
+$("#preset").addEventListener("change", e => {
+  const p = PRESETS[state.species][e.target.value];
+  if (!p) return;
+  $("#circ").value = fromCm(p[1]); $("#len").value = fromCm(p[2]);
+  renderResult();
+});
+["#circ","#len"].forEach(s => $(s).addEventListener("input", renderResult));
+
+renderPresets(); renderMasks(null); renderMeter(null); renderBreedTable();
+
+// --- usage gallery ---
+const GALLERY = {
+  dog: { items:[
+    {src:"img/dog-usage.mp4?v=3",thumb:"img/usage-dog-start.jpg",type:"video",cap:"Demo video: bringing the intact medium ICP-MK02 mask to the dog's nose, slipping it on smoothly, and calm therapy with mist inside.","tag":"🎬 Demo video"},
+    {src:"img/usage-dog.jpg",type:"img",cap:"Lifestyle scene: Medium ICP-MK02 mask sealed around a dog's snout in a bright home setting.",tag:"🎨 Lifestyle scene"},
+    {src:"img/dog-M-1.jpg",type:"img",cap:"Step 1: Hold the dog's head steady and line the mask up with the snout.",tag:"📷 Real photo"},
+    {src:"img/dog-M-2.jpg",type:"img",cap:"Step 2: Slide the medium ICP-MK02 mask straight over the snout.",tag:"📷 Real photo"},
+    {src:"img/dog-M-3.jpg",type:"img",cap:"Step 3: The snout sits fully inside and the soft rim seals around the muzzle.",tag:"📷 Real photo"},
+    {src:"img/dog-M-4.jpg",type:"img",cap:"Step 4: Close-up: the rim sits just below the eyes, with no gaps for mist to escape.",tag:"📷 Real photo"},
+  ]},
+  cat: { items:[
+    {src:"img/cat-usage.mp4?v=2",thumb:"img/usage-cat.jpg?v=2",type:"video",cap:"Demo video: bringing the intact small ICP-MK01 mask to the cat's nose, sealing gently, and calm therapy with mist inside.",tag:"🎬 Demo video"},
+    {src:"img/usage-cat.jpg?v=2",type:"img",cap:"Small ICP-MK01 mask sealed over a cat's nose and mouth, with mist filling the mask.",tag:"🎨 Lifestyle scene"},
+  ]},
+};
+let galKey = "dog";
+function showGal(key, idx){
+  galKey = key;
+  const g = GALLERY[key], it = g.items[idx], isVid = it.type === "video";
+  const img = $("#galImg"), vid = $("#galVid");
+  if (isVid){
+    img.style.display = "none"; vid.style.display = "block";
+    if (!vid.src.endsWith(it.src)) vid.src = it.src;
+    vid.play().catch(()=>{});
+  } else {
+    vid.pause(); vid.style.display = "none"; img.style.display = "block";
+    img.src = it.src; img.alt = it.cap;
+  }
+  $("#galCap").textContent = it.cap; $("#galTag").textContent = it.tag;
+  $("#galThumbs").innerHTML = g.items.length > 1 ? g.items.map((x,i)=>`<button type="button" aria-label="${x.type==='video'?'Video':'Photo '+(i+1)}" aria-pressed="${i===idx}" data-i="${i}"><img src="${x.thumb||x.src}" alt="" loading="lazy">${x.type==='video'?'<span class="play">▶</span>':''}</button>`).join("") : "";
+  document.querySelectorAll("[data-gal]").forEach(b => b.setAttribute("aria-pressed", b.dataset.gal===key));
+}
+$("#galThumbs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showGal(galKey, +b.dataset.i); });
+document.querySelectorAll("[data-gal]").forEach(b => b.addEventListener("click", () => showGal(b.dataset.gal, 0)));
+showGal("dog", 0);
+
+// --- cart & PayPal US checkout ---
+const cart = {};
+function addToCart(sku, qty = 1){
+  if (!PRODUCTS[sku]) return;
+  cart[sku] = (cart[sku] || 0) + qty;
+  renderCart();
+}
+function renderCart(){
+  const entries = Object.entries(cart).filter(([,q]) => q > 0);
+  const count = entries.reduce((s,[,q]) => s + q, 0);
+  $("#cartCount").textContent = count;
+  const sub = entries.reduce((s,[k,q]) => s + PRODUCTS[k].price * q, 0);
+  $("#subTotal").textContent = `$${sub.toFixed(2)}`;
+  $("#grandTotal").textContent = `$${sub.toFixed(2)}`;
+  $("#paypalSubmitBtn").textContent = `Pay $${sub.toFixed(2)} with PayPal`;
+  if (!entries.length){
+    $("#cartItems").innerHTML = `<div class="note">Your cart is empty. Add the nebulizer unit ($65) or a mask ($28–$38) to get started.</div>`;
+    $("#cartSummary").style.display = "none";
+    $("#checkoutForm").style.display = "none";
+    return;
+  }
+  $("#cartSummary").style.display = "block";
+  $("#checkoutForm").style.display = "block";
+  $("#cartItems").innerHTML = entries.map(([k,q]) => {
+    const p = PRODUCTS[k];
+    return `<div class="cart-item">
+      <div><b>${p.name}</b><div class="meta">SKU: ${p.sku} · $${p.price}.00 each</div></div>
+      <div class="qty">
+        <button type="button" data-q="-1" data-sku="${k}" aria-label="Decrease">−</button>
+        <span>${q}</span>
+        <button type="button" data-q="1" data-sku="${k}" aria-label="Increase">+</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function openCart(){ $("#cartDrawerBg").classList.add("open"); }
+function closeCart(){ $("#cartDrawerBg").classList.remove("open"); }
+$("#openCartBtn").addEventListener("click", openCart);
+$("#closeCartBtn").addEventListener("click", closeCart);
+$("#cartDrawerBg").addEventListener("click", e => { if (e.target.id === "cartDrawerBg") closeCart(); });
+$("#addMainUnitBtn").addEventListener("click", () => { addToCart("ICP-PNB5"); openCart(); });
+document.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]");
+  if (add){ addToCart(add.dataset.add); openCart(); return; }
+  const bdl = e.target.closest("[data-add-bundle]");
+  if (bdl){ addToCart("ICP-PNB5"); addToCart(bdl.dataset.addBundle); openCart(); return; }
+  const qbtn = e.target.closest("[data-q]");
+  if (qbtn){
+    const sku = qbtn.dataset.sku;
+    cart[sku] = Math.max(0, (cart[sku] || 0) + (+qbtn.dataset.q));
+    if (!cart[sku]) delete cart[sku];
+    renderCart();
+  }
+});
+$("#checkoutForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const entries = Object.entries(cart).filter(([,q]) => q > 0);
+  if (!entries.length) return;
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = "https://www.paypal.com/cgi-bin/webscr";
+  form.target = "_blank";
+  const fields = {
+    cmd: "_cart",
+    upload: "1",
+    business: PAYPAL_EMAIL,
+    currency_code: "USD",
+    country: "US",
+    no_shipping: "2",
+    address_override: "1",
+    first_name: $("#shipName").value.trim(),
+    email: $("#shipEmail").value.trim(),
+    address1: $("#shipAddr").value.trim(),
+    city: $("#shipCity").value.trim(),
+    state: $("#shipState").value,
+    zip: $("#shipZip").value.trim(),
+  };
+  entries.forEach(([sku, qty], idx) => {
+    const n = idx + 1, p = PRODUCTS[sku];
+    fields[`item_name_${n}`] = p.name;
+    fields[`item_number_${n}`] = p.sku;
+    fields[`amount_${n}`] = p.price.toFixed(2);
+    fields[`quantity_${n}`] = String(qty);
+  });
+  Object.entries(fields).forEach(([k,v]) => {
+    const inp = document.createElement("input");
+    inp.type = "hidden"; inp.name = k; inp.value = v;
+    form.appendChild(inp);
+  });
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+  const total = entries.reduce((s,[k,q]) => s + PRODUCTS[k].price * q, 0);
+  $("#orderStatus").style.display = "block";
+  $("#orderStatus").innerHTML = `✅ <b>Order sent to PayPal</b> ($${total.toFixed(2)} USD to <b>${PAYPAL_EMAIL}</b>).<br>Shipping to: ${fields.first_name}, ${fields.address1}, ${fields.city}, ${fields.state} ${fields.zip}, US · Est. delivery: 5–7 business days.`;
+});
+renderCart();
+</script>
+</body>
+</html>
